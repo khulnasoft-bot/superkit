@@ -67,6 +67,14 @@ check-go-mod-tidy:
 test:  ## Run root module tests
 	@go test -v ./...
 
+.PHONY: bench
+bench:  ## Run root module benchmarks
+	@go test -bench=. -benchmem ./...
+
+.PHONY: app-bench
+app-bench:  ## Run bootstrap application benchmarks
+	@cd bootstrap && go test -bench=. -benchmem ./...
+
 .PHONY: app-test
 app-test:  ## Run bootstrap application tests
 	@cd bootstrap && go test -v ./...

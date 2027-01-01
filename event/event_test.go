@@ -56,3 +56,26 @@ func TestEmitWithRetryRetriesOnPanic(t *testing.T) {
 		t.Fatalf("expected 2 attempts, got %d", got)
 	}
 }
+
+func BenchmarkEmit(b *testing.B) {
+	done := make(chan struct{}, 1)
+	Subscribe("bench.emit", func(_ context.Context, _ any) {
+		select {
+		case done <- struct{}{}:
+		default:
+		}
+	})
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		Emit("bench.emit", i)
+	}
+	<-done
+}
+
+func BenchmarkEmitWithRetry(b *testing.B) {
+	Subscribe("bench.retry", func(_ context.Context, _ any) {})
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		EmitWithRetry("bench.retry", i, 0, 0)
+	}
+}

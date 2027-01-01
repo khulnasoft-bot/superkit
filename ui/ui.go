@@ -7,8 +7,9 @@ import (
 )
 
 func CreateAttrs(baseClass string, defaultClass string, opts ...func(*templ.Attributes)) templ.Attributes {
-	attrs := templ.Attributes{
-		"class": Merge(baseClass, defaultClass),
+	attrs := templ.Attributes{}
+	if class := Merge(baseClass, defaultClass); class != "" {
+		attrs["class"] = class
 	}
 	for _, o := range opts {
 		o(&attrs)

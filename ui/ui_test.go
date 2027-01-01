@@ -17,6 +17,11 @@ func TestCreateAttrsAndClass(t *testing.T) {
 	if got := attrs["class"]; got != "base" {
 		t.Fatalf("class = %q; want %q", got, "base")
 	}
+
+	attrs = CreateAttrs("", "", opts...)
+	if _, ok := attrs["class"]; ok {
+		t.Fatalf("expected no class key, got %q", attrs["class"])
+	}
 }
 
 func TestMerge(t *testing.T) {

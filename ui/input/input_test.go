@@ -8,3 +8,10 @@ func TestInput(t *testing.T) {
 		t.Fatalf("class = %q; want %q", got, defaultInputClass)
 	}
 }
+
+func TestTextarea(t *testing.T) {
+	attrs := Textarea()
+	if got := attrs["class"]; got != defaultInputClass {
+		t.Fatalf("class = %q; want %q", got, defaultInputClass)
+	}
+}

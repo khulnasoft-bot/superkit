@@ -12,7 +12,18 @@ const (
 	buttonVariantOutline     = "text-primary border border-primary hover:bg-secondary focus:ring-primary"
 	buttonVariantSecondary   = "text-primary bg-secondary hover:bg-secondary/80"
 	buttonVariantDestructive = "text-primary bg-destructive hover:bg-destructive/80"
+	buttonVariantGhost       = "text-primary hover:bg-secondary"
+	buttonVariantLink        = "text-primary underline-offset-4 hover:underline"
 )
+
+var buttonVariants = map[string]string{
+	"primary":     buttonVariantPrimary,
+	"outline":     buttonVariantOutline,
+	"secondary":   buttonVariantSecondary,
+	"destructive": buttonVariantDestructive,
+	"ghost":       buttonVariantGhost,
+	"link":        buttonVariantLink,
+}
 
 func New(opts ...func(*templ.Attributes)) templ.Attributes {
 	return ui.CreateAttrs(buttonBaseClass, buttonVariantPrimary, opts...)
@@ -34,18 +45,18 @@ func Destructive(opts ...func(*templ.Attributes)) templ.Attributes {
 	return appendVariant("destructive", opts...)
 }
 
+func Ghost(opts ...func(*templ.Attributes)) templ.Attributes {
+	return appendVariant("ghost", opts...)
+}
+
+func Link(opts ...func(*templ.Attributes)) templ.Attributes {
+	return appendVariant("link", opts...)
+}
+
 func Variant(variant string) func(*templ.Attributes) {
 	return func(attrs *templ.Attributes) {
-		att := *attrs
-		switch variant {
-		case "primary":
-			att["class"] = ui.Merge(buttonBaseClass, buttonVariantPrimary)
-		case "outline":
-			att["class"] = ui.Merge(buttonBaseClass, buttonVariantOutline)
-		case "secondary":
-			att["class"] = ui.Merge(buttonBaseClass, buttonVariantSecondary)
-		case "destructive":
-			att["class"] = ui.Merge(buttonBaseClass, buttonVariantDestructive)
+		if variantClass, ok := buttonVariants[variant]; ok {
+			(*attrs)["class"] = ui.Merge(buttonBaseClass, variantClass)
 		}
 	}
 }

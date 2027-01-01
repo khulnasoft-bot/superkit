@@ -11,3 +11,7 @@ const defaultInputClass = "flex h-10 w-full rounded-md border border-input bg-tr
 func Input(opts ...func(*templ.Attributes)) templ.Attributes {
 	return ui.CreateAttrs(defaultInputClass, "", opts...)
 }
+
+func Textarea(opts ...func(*templ.Attributes)) templ.Attributes {
+	return ui.CreateAttrs(defaultInputClass, "", opts...)
+}

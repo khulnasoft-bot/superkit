@@ -5,6 +5,9 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/khulnasoft/congo"
+	"github.com/khulnasoft/congo/panics"
 )
 
 // HandlerFunc is the function being called when receiving an event.
@@ -66,6 +69,7 @@ type eventStream struct {
 	eventch      chan event
 	quitch       chan struct{}
 	workerQuitch chan struct{}
+	wg           congo.WaitGroup
 	dropped      int64
 }
 
@@ -83,14 +87,14 @@ func newStream() *eventStream {
 func (e *eventStream) startWorkers() {
 	ctx := context.Background()
 	for i := 0; i < workerPoolSize; i++ {
-		go e.worker(ctx, i)
+		e.wg.Go(func() { e.worker(ctx) })
 	}
 	<-e.quitch
 	close(e.workerQuitch)
+	e.wg.Wait()
 }
 
-func (e *eventStream) worker(ctx context.Context, id int) {
-	_ = id
+func (e *eventStream) worker(ctx context.Context) {
 	for {
 		select {
 		case <-e.workerQuitch:
@@ -99,14 +103,15 @@ func (e *eventStream) worker(ctx context.Context, id int) {
 			if !ok {
 				return
 			}
-			if handlers, ok := e.subs[evt.topic]; ok {
-				for _, sub := range handlers {
-					select {
-					case <-e.workerQuitch:
-						return
-					default:
-						runWithRetry(ctx, sub.Fn, evt.message, evt.retries, evt.delay)
-					}
+			e.mu.RLock()
+			handlers := slices.Clone(e.subs[evt.topic])
+			e.mu.RUnlock()
+			for _, sub := range handlers {
+				select {
+				case <-e.workerQuitch:
+					return
+				default:
+					runWithRetry(ctx, sub.Fn, evt.message, evt.retries, evt.delay)
 				}
 			}
 		}
@@ -118,20 +123,13 @@ func runWithRetry(ctx context.Context, fn HandlerFunc, value any, retries int, d
 		retries = 0
 	}
 	for attempt := 0; attempt <= retries; attempt++ {
-		panicRecovered := false
-		func() {
-			defer func() {
-				if recovered := recover(); recovered != nil {
-					panicRecovered = true
-					if attempt < retries && delay > 0 {
-						time.Sleep(delay)
-					}
-				}
-			}()
-			fn(ctx, value)
-		}()
-		if !panicRecovered {
+		var catcher panics.Catcher
+		catcher.Try(func() { fn(ctx, value) })
+		if catcher.Recovered() == nil {
 			return
+		}
+		if attempt < retries && delay > 0 {
+			time.Sleep(delay)
 		}
 	}
 }

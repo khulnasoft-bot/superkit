@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/joho/godotenv"
+	"github.com/khulnasoft/congo"
 	"github.com/khulnasoft/superkit/bootstrap/app"
 	"github.com/khulnasoft/superkit/bootstrap/app/conf"
 	"github.com/khulnasoft/superkit/bootstrap/app/db"
@@ -79,13 +80,14 @@ func run() error {
 		MaxHeaderBytes:    1 << 20, // 1MB
 	}
 
-	go func() {
+	var wg congo.WaitGroup
+	wg.Go(func() {
 		fmt.Printf("application running in %s at %s\n", kit.Env(), url)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			fmt.Printf("fatal: server error: %v\n", err)
 			os.Exit(1)
 		}
-	}()
+	})
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
@@ -97,6 +99,7 @@ func run() error {
 		return fmt.Errorf("server shutdown error: %w", err)
 	}
 
+	wg.Wait()
 	return nil
 }
 

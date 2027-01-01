@@ -23,7 +23,7 @@ func TestNotFoundHandler(t *testing.T) {
 
 	err := NotFoundHandler(k)
 	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
 func TestErrorHandler(t *testing.T) {

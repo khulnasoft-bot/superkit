@@ -9,7 +9,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
-	"github.com/gorilla/sessions"
 	"github.com/khulnasoft/superkit/bootstrap/app/conf"
 	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"github.com/khulnasoft/superkit/bootstrap/app/handlers"
@@ -21,9 +20,8 @@ import (
 	kitmiddleware "github.com/khulnasoft/superkit/kit/middleware"
 )
 
-var store *sessions.CookieStore
-
 func InitializeMiddleware(router *chi.Mux) {
+	store := kit.SessionStore()
 	csrf.Init(store)
 	router.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -49,8 +47,8 @@ func InitializeMiddleware(router *chi.Mux) {
 
 func InitializeHealthRoute(router *chi.Mux) {
 	healthRouter := chi.NewMux()
-	healthRouter.Get("/health", kit.Handler(HandleHealth))
-	healthRouter.Get("/health/ready", kit.Handler(HandleReadiness))
+	healthRouter.Get("/", kit.Handler(HandleHealth))
+	healthRouter.Get("/ready", kit.Handler(HandleReadiness))
 	router.Mount("/health", healthRouter)
 }
 
@@ -128,6 +126,7 @@ func writeStatus(kit *kit.Kit, status int, payload map[string]string) error {
 }
 
 func NotFoundHandler(kit *kit.Kit) error {
+	kit.Response.WriteHeader(http.StatusNotFound)
 	return kit.Render(errors.Error404())
 }
 

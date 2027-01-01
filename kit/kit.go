@@ -51,6 +51,12 @@ func (kit *Kit) Auth() Auth {
 	return value
 }
 
+// SessionStore returns the cookie store initialized by Setup.
+// It returns nil if Setup has not been called.
+func SessionStore() *sessions.CookieStore {
+	return store
+}
+
 // GetSession return a session by its name. GetSession always
 // returns a session even if it does not exist.
 func (kit *Kit) GetSession(name string) *sessions.Session {

@@ -48,22 +48,25 @@ func run() error {
 	}
 
 	router := chi.NewMux()
+	appRouter := chi.NewMux()
 
 	app.InitializeHealthRoute(router)
 
-	app.InitializeMiddleware(router)
+	app.InitializeMiddleware(appRouter)
 
 	if kit.IsDevelopment() {
-		router.Handle("/public/*", disableCache(staticDev()))
+		appRouter.Handle("/public/*", disableCache(staticDev()))
 	} else if kit.IsProduction() {
-		router.Handle("/public/*", staticProd())
+		appRouter.Handle("/public/*", staticProd())
 	}
 
 	kit.UseErrorHandler(app.ErrorHandler)
-	router.HandleFunc("/*", kit.Handler(app.NotFoundHandler))
+	appRouter.HandleFunc("/*", kit.Handler(app.NotFoundHandler))
 
-	app.InitializeRoutes(router)
+	app.InitializeRoutes(appRouter)
 	app.RegisterEvents()
+
+	router.Mount("/", appRouter)
 
 	url := "http://localhost:7331"
 	if kit.IsProduction() {

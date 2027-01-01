@@ -79,3 +79,30 @@ func BenchmarkEmitWithRetry(b *testing.B) {
 		EmitWithRetry("bench.retry", i, 0, 0)
 	}
 }
+
+func TestStopAndStats(t *testing.T) {
+	e := newStream()
+	e.emit("foo.stop", 1)
+	e.stop()
+
+	stats := GetStats()
+	if stats.Workers != workerPoolSize {
+		t.Fatalf("expected %d workers, got %d", workerPoolSize, stats.Workers)
+	}
+}
+
+func TestEmitDropsWhenQueueFull(t *testing.T) {
+	e := &eventStream{
+		subs:    make(map[string][]Subscription),
+		eventch: make(chan event, 1),
+	}
+	e.emitWithRetry("foo.drop", 1, 0, 0)
+	e.emitWithRetry("foo.drop", 2, 0, 0)
+
+	e.mu.RLock()
+	dropped := e.dropped
+	e.mu.RUnlock()
+	if dropped != 1 {
+		t.Fatalf("expected 1 dropped event, got %d", dropped)
+	}
+}

@@ -11,11 +11,11 @@ ifeq ($(OS),Windows_NT)
 	--pattern "**/*.js" \
 	--pattern "**/*.css" \
 	--delay "100ms" \
-	--cmd "go run github.com/a-h/templ/cmd/templ@v0.3.865 generate --notify-proxy"
+	--cmd "go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate --notify-proxy"
 else
 	MAIN_PATH = tmp/bin/main
 	SYNC_ASSETS_COMMAND =	@go run github.com/cosmtrek/air@v1.51.0 \
-	--build.cmd "go run github.com/a-h/templ/cmd/templ@v0.3.865 generate --notify-proxy" \
+	--build.cmd "go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate --notify-proxy" \
 	--build.bin "true" \
 	--build.delay "100" \
 	--build.exclude_dir "" \
@@ -29,11 +29,11 @@ endif
 # re-create _templ.txt files on change, then send reload event to browser. 
 # Default url: http://localhost:7331
 templ:
-	@go run github.com/a-h/templ/cmd/templ@v0.3.865 generate --watch --proxy="http://localhost$(HTTP_LISTEN_ADDR)" --open-browser=false
+	@go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate --watch --proxy="http://localhost$(HTTP_LISTEN_ADDR)" --open-browser=false
 
 # run templ generation once (used as build prerequisite).
 generate:
-	@go run github.com/a-h/templ/cmd/templ@v0.3.865 generate
+	@go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate
 
 # run air to detect any go file changes to re-build and re-run the server.
 server: generate

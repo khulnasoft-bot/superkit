@@ -129,7 +129,7 @@ all: static-analysis test ## Run all quality gates and tests
 	@printf '\n$(SUCCESS)All checks passed!$(RESET)\n'
 
 .PHONY: static-analysis
-static-analysis: check-go-mod-tidy lint check-licenses ## Run all static analysis checks
+static-analysis: app-generate check-go-mod-tidy lint check-licenses ## Run all static analysis checks
 
 .PHONY: test
 test: unit app-test ## Run root and bootstrap application tests

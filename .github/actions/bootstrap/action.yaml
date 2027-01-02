@@ -1,52 +1,39 @@
 name: "Bootstrap"
-description: "Bootstrap all tools and dependencies"
+description: "Install the Go toolchain, module dependencies, and project tools"
 inputs:
   go-version:
     description: "Go version to install"
-    required: true
-    default: "1.21.x"
+    required: false
+    default: "1.25.x"
   use-go-cache:
-    description: "Restore go cache"
-    required: true
+    description: "Restore the Go module and build cache"
+    required: false
     default: "true"
-  cache-key-prefix:
-    description: "Prefix all cache keys with this value"
-    required: true
-    default: "831180ac25"
 
 runs:
   using: "composite"
   steps:
-    - uses: actions/setup-go@v3
+    - uses: actions/setup-go@v5
       with:
         go-version: ${{ inputs.go-version }}
+        cache: ${{ inputs.use-go-cache }}
 
     - name: Restore tool cache
       id: tool-cache
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ${{ github.workspace }}/.tmp
-        key: ${{ inputs.cache-key-prefix }}-${{ runner.os }}-tool-${{ hashFiles('Makefile') }}
-
-    # note: we need to keep restoring the go mod cache before bootstrapping tools since `go install` is used in
-    # some installations of project tools.
-    - name: Restore go module cache
-      id: go-mod-cache
-      if: inputs.use-go-cache == 'true'
-      uses: actions/cache@v3
-      with:
-        path: |
-          ~/go/pkg/mod
-        key: ${{ inputs.cache-key-prefix }}-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('**/go.sum') }}
+        key: tools-${{ runner.os }}-go${{ inputs.go-version }}-${{ hashFiles('Makefile') }}
         restore-keys: |
-          ${{ inputs.cache-key-prefix }}-${{ runner.os }}-go-${{ inputs.go-version }}-
+          tools-${{ runner.os }}-go${{ inputs.go-version }}-
 
-    - name: (cache-miss) Bootstrap project tools
+    # note: the go module cache is restored by setup-go before this runs,
+    # which `go install` in bootstrap-tools relies on.
+    - name: Install project tools
       shell: bash
       if: steps.tool-cache.outputs.cache-hit != 'true'
       run: make bootstrap-tools
 
-    - name: (cache-miss) Bootstrap go dependencies
+    - name: Download Go dependencies
       shell: bash
-      if: steps.go-mod-cache.outputs.cache-hit != 'true' && inputs.use-go-cache == 'true'
       run: make bootstrap-go

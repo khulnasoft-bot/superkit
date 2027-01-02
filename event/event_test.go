@@ -85,6 +85,9 @@ func TestStopAndStats(t *testing.T) {
 	e.emit("foo.stop", 1)
 	e.stop()
 
+	// Wait blocks until all workers spawned by the stream have exited.
+	e.wg.Wait()
+
 	stats := GetStats()
 	if stats.Workers != workerPoolSize {
 		t.Fatalf("expected %d workers, got %d", workerPoolSize, stats.Workers)

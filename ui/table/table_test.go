@@ -44,9 +44,12 @@ func TestTableSections(t *testing.T) {
 		t.Fatalf("unexpected body output: %s", out)
 	}
 
-	out = render(t, Footer(), templ.Raw("<td>f</td>"))
+	out = render(t, Footer(ui.Class("extra")), templ.Raw("<td>f</td>"))
 	if !strings.Contains(out, "<tfoot") || !strings.Contains(out, "<td>f</td>") {
 		t.Fatalf("unexpected footer output: %s", out)
+	}
+	if !strings.Contains(out, "extra") {
+		t.Fatalf("expected footer attributes in output: %s", out)
 	}
 }
 

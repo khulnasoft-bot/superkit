@@ -33,7 +33,7 @@ templ Body(opts ...func(*templ.Attributes)) {
 }
 
 templ Footer(opts ...func(*templ.Attributes)) {
-	<tfoot>
+	<tfoot { ui.CreateAttrs("", "", opts...)... }>
 		<tr>
 			{ children... }
 		</tr>

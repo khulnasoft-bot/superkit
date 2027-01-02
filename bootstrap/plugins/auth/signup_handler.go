@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"fmt"
 	"net/http"
 	"os"
@@ -9,6 +8,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"github.com/khulnasoft/superkit/event"
 	"github.com/khulnasoft/superkit/kit"
 	v "github.com/khulnasoft/superkit/validate"

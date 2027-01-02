@@ -8,7 +8,7 @@ import (
 )
 
 type transactionTestRow struct {
-	ID uint `gorm:"primaryKey"`
+	ID   uint `gorm:"primaryKey"`
 	Name string
 }
 

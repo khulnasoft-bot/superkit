@@ -1,9 +1,8 @@
 package button
 
 import (
-	"github.com/khulnasoft/superkit/ui"
-
 	"github.com/a-h/templ"
+	"github.com/khulnasoft/superkit/ui"
 )
 
 const (

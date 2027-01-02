@@ -2,7 +2,6 @@ package input
 
 import (
 	"github.com/a-h/templ"
-
 	"github.com/khulnasoft/superkit/ui"
 )
 

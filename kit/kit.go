@@ -3,7 +3,9 @@ package kit
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -174,7 +176,7 @@ func Env() string {
 // already initialized. Calling NewCookieStore() from outside of
 // a function scope won't work.
 func Setup() {
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		fmt.Printf("warning: could not load .env file: %v\n", err)
 	}
 	appSecret := os.Getenv("SUPERKIT_SECRET")

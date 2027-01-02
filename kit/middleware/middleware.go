@@ -2,9 +2,9 @@ package middleware
 
 import (
 	"context"
-	"net/http"
 	"crypto/rand"
 	"encoding/hex"
+	"net/http"
 )
 
 type (

@@ -2,7 +2,6 @@ package auth
 
 import (
 	"database/sql"
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"net/http"
 	"os"
 	"strconv"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"github.com/khulnasoft/superkit/kit"
 	v "github.com/khulnasoft/superkit/validate"
 	"golang.org/x/crypto/bcrypt"

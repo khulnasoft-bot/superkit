@@ -6,6 +6,12 @@ import (
 	"github.com/gorilla/sessions"
 )
 
+// Init is retained for compatibility. CSRF tokens are validated with the
+// double-submit cookie pattern, so the session store is no longer needed.
+//
+// Deprecated: this function is a no-op and will be removed in a future release.
+func Init(*sessions.CookieStore) {}
+
 const csrfTokenLength = 32
 
 func GenerateToken(session *sessions.Session) string {

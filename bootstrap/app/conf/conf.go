@@ -20,10 +20,10 @@ type Config struct {
 
 	MigrationDir string
 
-	Secret                     string
-	AuthRedirectAfterLogin     string
-	AuthSessionExpiryHours     int
-	AuthSkipVerify             bool
+	Secret                      string
+	AuthRedirectAfterLogin      string
+	AuthSessionExpiryHours      int
+	AuthSkipVerify              bool
 	AuthVerificationExpiryHours int
 }
 
@@ -40,9 +40,9 @@ func Load() (*Config, error) {
 
 		MigrationDir: getenv("MIGRATION_DIR", "app/db/migrations"),
 
-		Secret:                     getenv("SUPERKIT_SECRET", ""),
-		AuthRedirectAfterLogin:     getenv("SUPERKIT_AUTH_REDIRECT_AFTER_LOGIN", "/profile"),
-		AuthSkipVerify:             getenv("SUPERKIT_AUTH_SKIP_VERIFY", "false") == "true",
+		Secret:                 getenv("SUPERKIT_SECRET", ""),
+		AuthRedirectAfterLogin: getenv("SUPERKIT_AUTH_REDIRECT_AFTER_LOGIN", "/profile"),
+		AuthSkipVerify:         getenv("SUPERKIT_AUTH_SKIP_VERIFY", "false") == "true",
 	}
 
 	expiry, err := strconv.Atoi(getenv("SUPERKIT_AUTH_SESSION_EXPIRY_IN_HOURS", "48"))
@@ -108,12 +108,9 @@ func isValidListenAddress(addr string) bool {
 		return err == nil && port != "0"
 	}
 
-	host, port, err := net.SplitHostPort(addr)
+	_, port, err := net.SplitHostPort(addr)
 	if err != nil {
 		return false
-	}
-	if host == "" || host == "0.0.0.0" || host == "127.0.0.1" || host == "localhost" || host == "::" || host == "[::]" {
-		// host is allowed to be empty for :port or to be a known bind host.
 	}
 	if port == "" {
 		return false

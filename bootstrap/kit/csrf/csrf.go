@@ -6,12 +6,6 @@ import (
 	"github.com/gorilla/sessions"
 )
 
-var store *sessions.CookieStore
-
-func Init(s *sessions.CookieStore) {
-	store = s
-}
-
 const csrfTokenLength = 32
 
 func GenerateToken(session *sessions.Session) string {

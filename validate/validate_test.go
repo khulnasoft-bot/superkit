@@ -11,26 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-var createdAt = time.Now()
-
-var testSchema = Schema{
-	"createdAt": Rules(Time),
-	"startedAt": Rules(TimeBefore(time.Now())),
-	"deletedAt": Rules(TimeAfter(createdAt)),
-	"email":     Rules(Email),
-	"url":       Rules(URL),
-	"password": Rules(
-		ContainsSpecial,
-		ContainsUpper,
-		ContainsDigit,
-		Min(7),
-		Max(50),
-	),
-	"age":      Rules(GTE(18)),
-	"bet":      Rules(GT(0), LTE(10)),
-	"username": Rules(Required),
-}
-
 func TestValidateRequest(t *testing.T) {
 	var (
 		email        = "foo@bar.com"

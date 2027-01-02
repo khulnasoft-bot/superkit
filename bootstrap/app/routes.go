@@ -22,7 +22,6 @@ import (
 
 func InitializeMiddleware(router *chi.Mux) {
 	store := kit.SessionStore()
-	csrf.Init(store)
 	router.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if _, err := r.Cookie("csrf_token"); err != nil {
@@ -132,5 +131,5 @@ func NotFoundHandler(kit *kit.Kit) error {
 
 func ErrorHandler(kit *kit.Kit, err error) {
 	slog.Error("internal server error", "err", err.Error(), "path", kit.Request.URL.Path)
-	kit.Render(errors.Error500())
+	_ = kit.Render(errors.Error500())
 }

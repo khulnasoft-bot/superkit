@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"database/sql"
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"net/http"
 	"os"
 	"strconv"
@@ -79,7 +79,7 @@ func HandleLoginCreate(kit *kit.Kit) error {
 
 	sess := kit.GetSession(userSessionName)
 	sess.Values["sessionToken"] = session.Token
-	sess.Save(kit.Request, kit.Response)
+	_ = sess.Save(kit.Request, kit.Response)
 	redirectURL := kit.Getenv("SUPERKIT_AUTH_REDIRECT_AFTER_LOGIN", "/profile")
 
 	return kit.Redirect(http.StatusSeeOther, redirectURL)
@@ -89,7 +89,7 @@ func HandleLoginDelete(kit *kit.Kit) error {
 	sess := kit.GetSession(userSessionName)
 	defer func() {
 		sess.Values = map[any]any{}
-		sess.Save(kit.Request, kit.Response)
+		_ = sess.Save(kit.Request, kit.Response)
 	}()
 	err := db.Get().Delete(&Session{}, "token = ?", sess.Values["sessionToken"]).Error
 	if err != nil {
@@ -119,7 +119,7 @@ func HandleEmailVerify(kit *kit.Kit) error {
 	if !ok {
 		return kit.Render(EmailVerificationError("invalid verification token"))
 	}
-	if claims.ExpiresAt.Time.Before(time.Now()) {
+	if claims.ExpiresAt.Before(time.Now()) {
 		return kit.Render(EmailVerificationError("Email verification token expired"))
 	}
 

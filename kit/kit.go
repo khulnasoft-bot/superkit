@@ -27,7 +27,7 @@ type Auth interface {
 
 var (
 	errorHandler = func(kit *Kit, err error) {
-		kit.Text(http.StatusInternalServerError, err.Error())
+		_ = kit.Text(http.StatusInternalServerError, err.Error())
 	}
 )
 
@@ -118,7 +118,7 @@ func Handler(h HandlerFunc) http.HandlerFunc {
 				errorHandler(kit, err)
 				return
 			}
-			kit.Text(http.StatusInternalServerError, err.Error())
+			_ = kit.Text(http.StatusInternalServerError, err.Error())
 		}
 	}
 }
@@ -141,7 +141,7 @@ func WithAuthentication(config AuthenticationConfig, strict bool) func(http.Hand
 				return
 			}
 			if strict && !auth.Check() && r.URL.Path != config.RedirectURL {
-				kit.Redirect(http.StatusSeeOther, config.RedirectURL)
+				_ = kit.Redirect(http.StatusSeeOther, config.RedirectURL)
 				return
 			}
 			ctx := context.WithValue(r.Context(), AuthKey{}, auth)

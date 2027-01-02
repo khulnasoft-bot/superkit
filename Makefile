@@ -2,6 +2,7 @@ TEMP_DIR := ./.tmp
 
 # Tool versions #################################
 GOLICENSES_VERSION := v5.0.1
+GOLANGCI_LINT_VERSION := v2.15.0
 
 # Formatting variables #################################
 BOLD := $(shell tput -T linux bold)
@@ -20,7 +21,6 @@ endef
 # Test variables #################################
 COVERAGE_THRESHOLD := 28  # the quality gate lower threshold for unit test total % coverage (by function statements)
 
-
 ## Bootstrapping targets #################################
 
 .PHONY: bootstrap
@@ -37,10 +37,17 @@ $(TEMP_DIR):
 .PHONY: bootstrap-tools
 bootstrap-tools: $(TEMP_DIR)
 	GOBIN=$(realpath $(TEMP_DIR)) go install golang.org/x/perf/cmd/benchstat@latest
+	GOBIN=$(realpath $(TEMP_DIR)) go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
 	curl -sSfL https://raw.githubusercontent.com/khulnasoft/go-licenses/master/golicenses.sh | sh -s -- -b $(TEMP_DIR)/ $(GOLICENSES_VERSION)
 
 .PHONY: static-analysis
-static-analysis: check-go-mod-tidy check-licenses  ## Run all static analysis checks
+static-analysis: check-go-mod-tidy check-licenses lint  ## Run all static analysis checks
+
+.PHONY: lint
+lint: $(TEMP_DIR)  ## Run golangci-lint on root and bootstrap modules
+	$(call title,Running golangci-lint)
+	$(TEMP_DIR)/golangci-lint run ./...
+	cd bootstrap && $(realpath $(TEMP_DIR))/golangci-lint run ./...
 
 .PHONY: check-licenses
 check-licenses:  ## Ensure transitive dependencies are compliant with the current license policy

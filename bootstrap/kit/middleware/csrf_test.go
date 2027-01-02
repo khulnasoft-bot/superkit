@@ -34,7 +34,6 @@ func TestCSRFMiddlewarePOSTWithoutToken(t *testing.T) {
 
 func TestCSRFMiddlewarePOSTWithValidToken(t *testing.T) {
 	store := sessions.NewCookieStore([]byte("test-secret"))
-	csrf.Init(store)
 
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
 	w := httptest.NewRecorder()
@@ -57,9 +56,6 @@ func TestCSRFMiddlewarePOSTWithValidToken(t *testing.T) {
 }
 
 func TestCSRFMiddlewarePOSTWithInvalidToken(t *testing.T) {
-	store := sessions.NewCookieStore([]byte("test-secret"))
-	csrf.Init(store)
-
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
 	w := httptest.NewRecorder()
 

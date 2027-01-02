@@ -249,14 +249,15 @@ app-dev: ## Start bootstrap application development server
 .PHONY: clean
 clean: ## Remove generated temporary and build artifacts
 	$(call title,Cleaning generated artifacts)
-	@for dir in "$(TEMP_DIR)" "$(DIST_DIR)" "$(SNAPSHOT_DIR)"; do \
+	@root="$$(realpath "$(CURDIR)")"; \
+	for dir in "$(TEMP_DIR)" "$(DIST_DIR)" "$(SNAPSHOT_DIR)"; do \
 		path="$$(realpath -m "$$dir")"; \
 		case "$$path" in \
-			"/"|"$(CURDIR)") \
+			"$$root"/*) \
+				rm -rf -- "$$path" ;; \
+			*) \
 				printf '$(ERROR)Refusing unsafe cleanup: %s$(RESET)\n' "$$path"; \
 				exit 1 ;; \
-			*) \
-				rm -rf -- "$$path" ;; \
 		esac; \
 	done
 

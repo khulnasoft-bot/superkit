@@ -103,8 +103,40 @@ func TestStreamLifecycle(t *testing.T) {
 
 	e.stop()
 
-	// Wait blocks until all workers spawned by the stream have exited.
+	// stop already waited for the workers; Wait must return immediately.
 	e.wg.Wait()
+}
+
+func TestStopWaitsForInflightHandler(t *testing.T) {
+	e := newStream()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	e.subscribe("foo.inflight", func(_ context.Context, _ any) {
+		close(entered)
+		<-release
+	})
+	e.emit("foo.inflight", 1)
+
+	<-entered
+
+	stopped := make(chan struct{})
+	go func() {
+		e.stop()
+		close(stopped)
+	}()
+
+	select {
+	case <-stopped:
+		t.Fatal("stop returned while a handler was still running")
+	case <-time.After(50 * time.Millisecond):
+	}
+
+	close(release)
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		t.Fatal("stop did not return after the handler finished")
+	}
 }
 
 func TestEmitDropsWhenQueueFull(t *testing.T) {

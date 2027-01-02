@@ -68,7 +68,9 @@ type eventStream struct {
 	subs         map[string][]Subscription
 	eventch      chan event
 	quitch       chan struct{}
+	donech       chan struct{}
 	workerQuitch chan struct{}
+	stopOnce     sync.Once
 	wg           congo.WaitGroup
 	dropped      int64
 }
@@ -78,6 +80,7 @@ func newStream() *eventStream {
 		subs:         make(map[string][]Subscription),
 		eventch:      make(chan event, eventChannelSize),
 		quitch:       make(chan struct{}),
+		donech:       make(chan struct{}),
 		workerQuitch: make(chan struct{}),
 	}
 	go e.startWorkers()
@@ -92,6 +95,7 @@ func (e *eventStream) startWorkers() {
 	<-e.quitch
 	close(e.workerQuitch)
 	e.wg.Wait()
+	close(e.donech)
 }
 
 func (e *eventStream) worker(ctx context.Context) {
@@ -134,8 +138,14 @@ func runWithRetry(ctx context.Context, fn HandlerFunc, value any, retries int, d
 	}
 }
 
+// stop shuts the stream down and blocks until all workers have exited.
+// It is safe to call multiple times, but must not be called from within
+// an event handler running on the stream's own workers.
 func (e *eventStream) stop() {
-	e.quitch <- struct{}{}
+	e.stopOnce.Do(func() {
+		e.quitch <- struct{}{}
+		<-e.donech
+	})
 }
 
 func (e *eventStream) emit(topic string, v any) {

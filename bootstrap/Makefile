@@ -88,21 +88,37 @@ test:
 	@go test -v ./...
 
 .PHONY: test templ generate server watch-assets watch-esbuild sync_assets dev build
+.PHONY: db-status db-reset db-down db-up db-mig-create db-fix db-validate db-seed
+
+GOOSE = goose -dir=$(MIGRATION_DIR)
+
+# requires goose: go install github.com/pressly/goose/v3/cmd/goose@latest
+
+export GOOSE_DRIVER = $(DB_DRIVER)
+export GOOSE_DBSTRING = $(DB_NAME)
 
 db-status:
-	@GOOSE_DRIVER=$(DB_DRIVER) GOOSE_DBSTRING=$(DB_NAME) go run github.com/pressly/goose/v3/cmd/goose@latest -dir=$(MIGRATION_DIR) status
+	@$(GOOSE) status
 
 db-reset:
-	@GOOSE_DRIVER=$(DB_DRIVER) GOOSE_DBSTRING=$(DB_NAME) go run github.com/pressly/goose/v3/cmd/goose@latest -dir=$(MIGRATION_DIR) reset
+	@$(GOOSE) reset
 
 db-down:
-	@GOOSE_DRIVER=$(DB_DRIVER) GOOSE_DBSTRING=$(DB_NAME) go run github.com/pressly/goose/v3/cmd/goose@latest -dir=$(MIGRATION_DIR) down
+	@$(GOOSE) down
 
 db-up:
-	@GOOSE_DRIVER=$(DB_DRIVER) GOOSE_DBSTRING=$(DB_NAME) go run github.com/pressly/goose/v3/cmd/goose@latest -dir=$(MIGRATION_DIR) up
+	@$(GOOSE) up
 
 db-mig-create:
-	@GOOSE_DRIVER=$(DB_DRIVER) GOOSE_DBSTRING=$(DB_NAME) go run github.com/pressly/goose/v3/cmd/goose@latest -dir=$(MIGRATION_DIR) create $(filter-out $@,$(MAKECMDGOALS)) sql
+	@$(GOOSE) create $(filter-out $@,$(MAKECMDGOALS)) sql
+
+# renumber migration files to sequential order (00001_, 00002_, ...)
+db-fix:
+	@$(GOOSE) fix
+
+# check migration files for errors without running them
+db-validate:
+	@$(GOOSE) validate
 
 db-seed:
 	@go run cmd/scripts/seed/main.go

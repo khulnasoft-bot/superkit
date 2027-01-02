@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -eu
 
+DIR="${1:-.}"
+cd "$DIR"
+
 ORIGINAL_STATE_DIR=$(mktemp -d "TEMP-original-state-XXXXXXXXX")
 TIDY_STATE_DIR=$(mktemp -d "TEMP-tidy-state-XXXXXXXXX")
 
@@ -20,11 +23,11 @@ DIFF_MOD=$(diff -u "${ORIGINAL_STATE_DIR}/go.mod" "${TIDY_STATE_DIR}/go.mod")
 DIFF_SUM=$(diff -u "${ORIGINAL_STATE_DIR}/go.sum" "${TIDY_STATE_DIR}/go.sum")
 
 if [[ -n "${DIFF_MOD}" || -n "${DIFF_SUM}" ]]; then
-    echo "go.mod diff:"
+    echo "go.mod diff (${DIR}):"
     echo "${DIFF_MOD}"
-    echo "go.sum diff:"
+    echo "go.sum diff (${DIR}):"
     echo "${DIFF_SUM}"
     echo ""
-    printf "FAILED! go.mod and/or go.sum are NOT tidy; please run 'go mod tidy'.\n\n"
+    printf "FAILED! ${DIR}/go.mod and/or ${DIR}/go.sum are NOT tidy; please run 'go mod tidy' in ${DIR}.\n\n"
     exit 1
 fi

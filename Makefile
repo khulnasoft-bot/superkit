@@ -153,6 +153,7 @@ lint: check-tools ## Run formatting and static analysis checks
 	fi
 
 	$(LINT_CMD)
+	@cd bootstrap && $(GOLANGCI_LINT) run
 
 	@diff="$$( $(GOSIMPORTS) -d . )"; \
 	if [[ -n "$$diff" ]]; then \
@@ -174,16 +175,19 @@ format: check-tools ## Format Go source and tidy dependencies
 	gofmt -w -s .
 	$(GOSIMPORTS) -w .
 	go mod tidy
+	cd bootstrap && go mod tidy
 
 .PHONY: lint-fix
 lint-fix: format ## Automatically fix formatting and lint issues
 	$(call title,Applying lint fixes)
 	$(LINT_CMD) --fix
+	@cd bootstrap && $(GOLANGCI_LINT) run --fix
 
 .PHONY: check-go-mod-tidy
 check-go-mod-tidy: ## Verify go.mod and go.sum are tidy
 	$(call title,Checking Go module dependencies)
-	@.github/scripts/go-mod-tidy-check.sh
+	@.github/scripts/go-mod-tidy-check.sh .
+	@.github/scripts/go-mod-tidy-check.sh bootstrap
 	@printf '$(SUCCESS)Go modules are tidy!$(RESET)\n'
 
 .PHONY: check-licenses

@@ -1,6 +1,6 @@
 module github.com/khulnasoft/superkit/bootstrap
 
-go 1.25.0
+go 1.27.5
 
 // uncomment for local development on the superkit core.
 replace github.com/khulnasoft/superkit => ../

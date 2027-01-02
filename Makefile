@@ -29,7 +29,7 @@ GOLICENSES_VERSION ?= v5.0.1
 GOLANGCI_LINT_VERSION ?= v2.15.0
 GOSIMPORTS_VERSION ?= latest
 BENCHSTAT_VERSION ?= latest
-TEMPL_VERSION ?= v0.3.865
+TEMPL_VERSION ?= v0.3.1118
 
 # ------------------------------------------------------------------------------
 # Tool paths

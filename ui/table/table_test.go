@@ -28,6 +28,9 @@ func TestTable(t *testing.T) {
 	if !strings.Contains(out, "<table") {
 		t.Fatalf("expected table element in output: %s", out)
 	}
+	if !strings.Contains(out, "<tr></tr>") {
+		t.Fatalf("expected children in output: %s", out)
+	}
 }
 
 func TestTableSections(t *testing.T) {

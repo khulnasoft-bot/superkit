@@ -11,26 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-var createdAt = time.Now()
-
-var testSchema = Schema{
-	"createdAt": Rules(Time),
-	"startedAt": Rules(TimeBefore(time.Now())),
-	"deletedAt": Rules(TimeAfter(createdAt)),
-	"email":     Rules(Email),
-	"url":       Rules(URL),
-	"password": Rules(
-		ContainsSpecial,
-		ContainsUpper,
-		ContainsDigit,
-		Min(7),
-		Max(50),
-	),
-	"age":      Rules(GTE(18)),
-	"bet":      Rules(GT(0), LTE(10)),
-	"username": Rules(Required),
-}
-
 func TestValidateRequest(t *testing.T) {
 	var (
 		email        = "foo@bar.com"
@@ -324,4 +304,42 @@ func TestMergeSchemas(t *testing.T) {
 	}
 	c := Merge(a, b)
 	assert.Equal(t, expected, c)
+}
+
+func TestErrorsHelpers(t *testing.T) {
+	e := Errors{}
+	assert.False(t, e.Any())
+	assert.False(t, e.Has("name"))
+
+	e.Add("name", "is required")
+	assert.True(t, e.Any())
+	assert.True(t, e.Has("name"))
+	assert.Equal(t, []string{"is required"}, e.Get("name"))
+
+	e.Add("name", "too short")
+	assert.Len(t, e.Get("name"), 2)
+	assert.False(t, e.Has("email"))
+}
+
+func TestEQRule(t *testing.T) {
+	set := EQ("foo")
+	set.FieldValue = "foo"
+	assert.True(t, set.ValidateFunc(set))
+	set.FieldValue = "bar"
+	assert.False(t, set.ValidateFunc(set))
+	assert.Equal(t, "should be equal to foo", set.MessageFunc(set))
+}
+
+func TestLTERule(t *testing.T) {
+	set := LTE(10)
+	set.FieldValue = 5
+	assert.True(t, set.ValidateFunc(set))
+	set.FieldValue = 15
+	assert.False(t, set.ValidateFunc(set))
+	assert.Equal(t, "should be lesser or equal than 10", set.MessageFunc(set))
+}
+
+func TestRuleSetMessageOverride(t *testing.T) {
+	set := EQ("foo").Message("custom message")
+	assert.Equal(t, "custom message", set.ErrorMessage)
 }

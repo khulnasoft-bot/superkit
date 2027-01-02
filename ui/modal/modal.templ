@@ -1,14 +1,14 @@
 package modal
 
-templ Modal() {
+import "github.com/khulnasoft/superkit/ui"
+
+templ Modal(trigger templ.Component, opts ...func(*templ.Attributes)) {
 	<div
 		x-data="{ modalOpen: false }"
 		@keydown.escape.window="modalOpen = false"
 		class="relative z-50 w-auto h-auto"
 	>
-		<div @click="modalOpen=true">
-			foo
-		</div>
+		@trigger
 		<template x-teleport="body">
 			<div x-show="modalOpen" class="fixed top-0 left-0 z-[99] flex items-center justify-center w-screen h-screen" x-cloak>
 				<div
@@ -31,12 +31,9 @@ templ Modal() {
 					x-transition:leave="ease-in duration-200"
 					x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
 					x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-					class="relative w-full py-6 px-7 sm:max-w-lg sm:rounded-lg"
+					{ ui.CreateAttrs("relative w-full py-6 px-7 sm:max-w-lg sm:rounded-lg", "", opts...)... }
 				>
 					{ children... }
-					<div @click="modalOpen=true">
-						foo
-					</div>
 				</div>
 			</div>
 		</template>
@@ -66,5 +63,8 @@ templ Trigger() {
 	</div>
 }
 
-templ Footer() {
+templ Footer(opts ...func(*templ.Attributes)) {
+	<div { ui.CreateAttrs("flex items-center justify-end gap-2 pt-4", "", opts...)... }>
+		{ children... }
+	</div>
 }

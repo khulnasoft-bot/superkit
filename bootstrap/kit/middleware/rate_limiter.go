@@ -11,7 +11,7 @@ import (
 const shardCount = 256
 
 type clientCounter struct {
-	count    int
+	count       int
 	windowStart time.Time
 }
 

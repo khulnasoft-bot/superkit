@@ -17,6 +17,8 @@ func TestButtonVariants(t *testing.T) {
 		{name: "outline", attrs: Outline()["class"].(string), contains: buttonVariantOutline},
 		{name: "secondary", attrs: Secondary()["class"].(string), contains: buttonVariantSecondary},
 		{name: "destructive", attrs: Destructive()["class"].(string), contains: buttonVariantDestructive},
+		{name: "ghost", attrs: Ghost()["class"].(string), contains: buttonVariantGhost},
+		{name: "link", attrs: Link()["class"].(string), contains: buttonVariantLink},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

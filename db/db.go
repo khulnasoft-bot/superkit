@@ -184,7 +184,7 @@ func (r Repository[T]) DeleteByID(id any) error {
 
 func (r Repository[T]) structInsertParts(item T) ([]string, []string, []any, error) {
 	ref := reflect.ValueOf(item)
-	if ref.Kind() == reflect.Ptr {
+	if ref.Kind() == reflect.Pointer {
 		if ref.IsNil() {
 			return nil, nil, nil, fmt.Errorf("db: repository insert cannot use a nil pointer")
 		}
@@ -226,7 +226,7 @@ func (r Repository[T]) structInsertParts(item T) ([]string, []string, []any, err
 
 func structFieldMap(target any, columns []string) (map[string]reflect.Value, error) {
 	ref := reflect.ValueOf(target)
-	if ref.Kind() == reflect.Ptr {
+	if ref.Kind() == reflect.Pointer {
 		if ref.IsNil() {
 			return nil, fmt.Errorf("db: repository field map requires a non-nil pointer")
 		}

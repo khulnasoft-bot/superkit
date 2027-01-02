@@ -107,7 +107,7 @@ func validate(data any, schema Schema, errors Errors) (Errors, bool) {
 
 func getFieldAndTagByName(v any, name string) any {
 	val := reflect.ValueOf(v)
-	if val.Kind() == reflect.Ptr {
+	if val.Kind() == reflect.Pointer {
 		val = val.Elem()
 	}
 	if val.Kind() != reflect.Struct {
@@ -147,12 +147,13 @@ func parseRequest(r *http.Request, v any) error {
 			case reflect.Bool:
 				// There are cases where frontend libraries use "on" as the bool value
 				// think about toggles. Hence, let's try this first.
-				if formValue == "on" {
+				switch formValue {
+				case "on":
 					fieldVal.SetBool(true)
-				} else if formValue == "off" {
+				case "off":
 					fieldVal.SetBool(false)
 					return nil
-				} else {
+				default:
 					boolVal, err := strconv.ParseBool(formValue)
 					if err != nil {
 						return fmt.Errorf("failed to parse bool: %v", err)

@@ -12,8 +12,10 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/sessions v1.4.0
 	github.com/joho/godotenv v1.5.1
+	github.com/khulnasoft/congo v0.0.0-20270101231541-7b739f0dd4bf
 	github.com/khulnasoft/superkit v0.0.0-20250227173556-624132c63837
 	github.com/mattn/go-sqlite3 v1.14.22
+	github.com/stretchr/testify v1.10.0
 	golang.org/x/crypto v0.52.0
 	gorm.io/driver/sqlite v1.5.6
 	gorm.io/gorm v1.25.10

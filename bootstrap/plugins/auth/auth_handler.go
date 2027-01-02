@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"database/sql"
 	"net/http"
 	"os"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"github.com/khulnasoft/superkit/kit"
 	v "github.com/khulnasoft/superkit/validate"
 	"golang.org/x/crypto/bcrypt"
@@ -79,7 +79,9 @@ func HandleLoginCreate(kit *kit.Kit) error {
 
 	sess := kit.GetSession(userSessionName)
 	sess.Values["sessionToken"] = session.Token
-	sess.Save(kit.Request, kit.Response)
+	if err := sess.Save(kit.Request, kit.Response); err != nil {
+		return err
+	}
 	redirectURL := kit.Getenv("SUPERKIT_AUTH_REDIRECT_AFTER_LOGIN", "/profile")
 
 	return kit.Redirect(http.StatusSeeOther, redirectURL)
@@ -87,11 +89,12 @@ func HandleLoginCreate(kit *kit.Kit) error {
 
 func HandleLoginDelete(kit *kit.Kit) error {
 	sess := kit.GetSession(userSessionName)
-	defer func() {
-		sess.Values = map[any]any{}
-		sess.Save(kit.Request, kit.Response)
-	}()
-	err := db.Get().Delete(&Session{}, "token = ?", sess.Values["sessionToken"]).Error
+	sessionToken := sess.Values["sessionToken"]
+	sess.Values = map[any]any{}
+	if err := sess.Save(kit.Request, kit.Response); err != nil {
+		return err
+	}
+	err := db.Get().Delete(&Session{}, "token = ?", sessionToken).Error
 	if err != nil {
 		return err
 	}
@@ -119,7 +122,7 @@ func HandleEmailVerify(kit *kit.Kit) error {
 	if !ok {
 		return kit.Render(EmailVerificationError("invalid verification token"))
 	}
-	if claims.ExpiresAt.Time.Before(time.Now()) {
+	if claims.ExpiresAt.Before(time.Now()) {
 		return kit.Render(EmailVerificationError("Email verification token expired"))
 	}
 

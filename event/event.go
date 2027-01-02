@@ -5,6 +5,9 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/khulnasoft/congo"
+	"github.com/khulnasoft/congo/panics"
 )
 
 // HandlerFunc is the function being called when receiving an event.
@@ -65,7 +68,10 @@ type eventStream struct {
 	subs         map[string][]Subscription
 	eventch      chan event
 	quitch       chan struct{}
+	donech       chan struct{}
 	workerQuitch chan struct{}
+	stopOnce     sync.Once
+	wg           congo.WaitGroup
 	dropped      int64
 }
 
@@ -74,6 +80,7 @@ func newStream() *eventStream {
 		subs:         make(map[string][]Subscription),
 		eventch:      make(chan event, eventChannelSize),
 		quitch:       make(chan struct{}),
+		donech:       make(chan struct{}),
 		workerQuitch: make(chan struct{}),
 	}
 	go e.startWorkers()
@@ -83,14 +90,15 @@ func newStream() *eventStream {
 func (e *eventStream) startWorkers() {
 	ctx := context.Background()
 	for i := 0; i < workerPoolSize; i++ {
-		go e.worker(ctx, i)
+		e.wg.Go(func() { e.worker(ctx) })
 	}
 	<-e.quitch
 	close(e.workerQuitch)
+	e.wg.Wait()
+	close(e.donech)
 }
 
-func (e *eventStream) worker(ctx context.Context, id int) {
-	_ = id
+func (e *eventStream) worker(ctx context.Context) {
 	for {
 		select {
 		case <-e.workerQuitch:
@@ -99,14 +107,15 @@ func (e *eventStream) worker(ctx context.Context, id int) {
 			if !ok {
 				return
 			}
-			if handlers, ok := e.subs[evt.topic]; ok {
-				for _, sub := range handlers {
-					select {
-					case <-e.workerQuitch:
-						return
-					default:
-						runWithRetry(ctx, sub.Fn, evt.message, evt.retries, evt.delay)
-					}
+			e.mu.RLock()
+			handlers := slices.Clone(e.subs[evt.topic])
+			e.mu.RUnlock()
+			for _, sub := range handlers {
+				select {
+				case <-e.workerQuitch:
+					return
+				default:
+					runWithRetry(ctx, sub.Fn, evt.message, evt.retries, evt.delay)
 				}
 			}
 		}
@@ -118,26 +127,25 @@ func runWithRetry(ctx context.Context, fn HandlerFunc, value any, retries int, d
 		retries = 0
 	}
 	for attempt := 0; attempt <= retries; attempt++ {
-		panicRecovered := false
-		func() {
-			defer func() {
-				if recovered := recover(); recovered != nil {
-					panicRecovered = true
-					if attempt < retries && delay > 0 {
-						time.Sleep(delay)
-					}
-				}
-			}()
-			fn(ctx, value)
-		}()
-		if !panicRecovered {
+		var catcher panics.Catcher
+		catcher.Try(func() { fn(ctx, value) })
+		if catcher.Recovered() == nil {
 			return
+		}
+		if attempt < retries && delay > 0 {
+			time.Sleep(delay)
 		}
 	}
 }
 
+// stop shuts the stream down and blocks until all workers have exited.
+// It is safe to call multiple times, but must not be called from within
+// an event handler running on the stream's own workers.
 func (e *eventStream) stop() {
-	e.quitch <- struct{}{}
+	e.stopOnce.Do(func() {
+		e.quitch <- struct{}{}
+		<-e.donech
+	})
 }
 
 func (e *eventStream) emit(topic string, v any) {

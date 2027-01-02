@@ -205,7 +205,7 @@ unit: | $(TEMP_DIR) ## Run root Go unit tests with coverage
 		$(COVERAGE_THRESHOLD) "$(COVERAGE_FILE)"
 
 .PHONY: app-test
-app-test: ## Run bootstrap application tests
+app-test: app-generate ## Run bootstrap application tests
 	$(call title,Running application tests)
 	cd bootstrap && go test ./...
 

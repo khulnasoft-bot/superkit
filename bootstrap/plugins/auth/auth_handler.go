@@ -79,7 +79,9 @@ func HandleLoginCreate(kit *kit.Kit) error {
 
 	sess := kit.GetSession(userSessionName)
 	sess.Values["sessionToken"] = session.Token
-	_ = sess.Save(kit.Request, kit.Response)
+	if err := sess.Save(kit.Request, kit.Response); err != nil {
+		return err
+	}
 	redirectURL := kit.Getenv("SUPERKIT_AUTH_REDIRECT_AFTER_LOGIN", "/profile")
 
 	return kit.Redirect(http.StatusSeeOther, redirectURL)
@@ -87,11 +89,12 @@ func HandleLoginCreate(kit *kit.Kit) error {
 
 func HandleLoginDelete(kit *kit.Kit) error {
 	sess := kit.GetSession(userSessionName)
-	defer func() {
-		sess.Values = map[any]any{}
-		_ = sess.Save(kit.Request, kit.Response)
-	}()
-	err := db.Get().Delete(&Session{}, "token = ?", sess.Values["sessionToken"]).Error
+	sessionToken := sess.Values["sessionToken"]
+	sess.Values = map[any]any{}
+	if err := sess.Save(kit.Request, kit.Response); err != nil {
+		return err
+	}
+	err := db.Get().Delete(&Session{}, "token = ?", sessionToken).Error
 	if err != nil {
 		return err
 	}

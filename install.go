@@ -100,7 +100,7 @@ func main() {
 		log.Fatal(err)
 	}
 	secret := generateSecret()
-	replacedContent := strings.Replace(string(b), "{{app_secret}}", secret, -1)
+	replacedContent := strings.ReplaceAll(string(b), "{{app_secret}}", secret)
 	file, err := os.OpenFile(pathToDotEnv, os.O_WRONLY|os.O_TRUNC, 0644)
 	if err != nil {
 		log.Fatal(err)

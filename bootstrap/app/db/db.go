@@ -5,15 +5,13 @@ import (
 	"time"
 
 	"github.com/khulnasoft/superkit/db"
-
 	_ "github.com/mattn/go-sqlite3"
-
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
 
 var (
-	dbInstance *gorm.DB
+	dbInstance  *gorm.DB
 	initialized bool
 )
 

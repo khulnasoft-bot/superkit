@@ -179,3 +179,32 @@ func TestEnvironmentHelpers(t *testing.T) {
 		t.Fatalf("Getenv() configured = %q", got)
 	}
 }
+
+func TestSetupAndSessionStore(t *testing.T) {
+	t.Setenv("SUPERKIT_SECRET", strings.Repeat("s", 32))
+	Setup()
+	if SessionStore() == nil {
+		t.Fatal("SessionStore() returned nil after Setup()")
+	}
+
+	k, w := newKit(http.MethodGet, "/", strings.NewReader(""))
+	sess := k.GetSession("test-session")
+	sess.Values["key"] = "value"
+	if err := sess.Save(k.Request, k.Response); err != nil {
+		t.Fatalf("session save: %v", err)
+	}
+	if cookie := w.Header().Get("Set-Cookie"); !strings.Contains(cookie, "test-session") {
+		t.Fatalf("expected session cookie, got %q", cookie)
+	}
+}
+
+func TestKitGetenv(t *testing.T) {
+	k, _ := newKit(http.MethodGet, "/", strings.NewReader(""))
+	t.Setenv("KIT_TEST_ENV", "configured")
+	if got := k.Getenv("KIT_TEST_ENV", "fallback"); got != "configured" {
+		t.Fatalf("Getenv() = %q; want configured", got)
+	}
+	if got := k.Getenv("KIT_TEST_MISSING", "fallback"); got != "fallback" {
+		t.Fatalf("Getenv() = %q; want fallback", got)
+	}
+}

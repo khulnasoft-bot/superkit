@@ -1,10 +1,10 @@
 package auth
 
 import (
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"database/sql"
 	"time"
 
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )

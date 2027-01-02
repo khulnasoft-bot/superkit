@@ -3,7 +3,9 @@ package kit
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -27,7 +29,7 @@ type Auth interface {
 
 var (
 	errorHandler = func(kit *Kit, err error) {
-		kit.Text(http.StatusInternalServerError, err.Error())
+		_ = kit.Text(http.StatusInternalServerError, err.Error())
 	}
 )
 
@@ -49,6 +51,12 @@ func (kit *Kit) Auth() Auth {
 		return DefaultAuth{}
 	}
 	return value
+}
+
+// SessionStore returns the cookie store initialized by Setup.
+// It returns nil if Setup has not been called.
+func SessionStore() *sessions.CookieStore {
+	return store
 }
 
 // GetSession return a session by its name. GetSession always
@@ -112,7 +120,7 @@ func Handler(h HandlerFunc) http.HandlerFunc {
 				errorHandler(kit, err)
 				return
 			}
-			kit.Text(http.StatusInternalServerError, err.Error())
+			_ = kit.Text(http.StatusInternalServerError, err.Error())
 		}
 	}
 }
@@ -135,7 +143,7 @@ func WithAuthentication(config AuthenticationConfig, strict bool) func(http.Hand
 				return
 			}
 			if strict && !auth.Check() && r.URL.Path != config.RedirectURL {
-				kit.Redirect(http.StatusSeeOther, config.RedirectURL)
+				_ = kit.Redirect(http.StatusSeeOther, config.RedirectURL)
 				return
 			}
 			ctx := context.WithValue(r.Context(), AuthKey{}, auth)
@@ -168,7 +176,7 @@ func Env() string {
 // already initialized. Calling NewCookieStore() from outside of
 // a function scope won't work.
 func Setup() {
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		fmt.Printf("warning: could not load .env file: %v\n", err)
 	}
 	appSecret := os.Getenv("SUPERKIT_SECRET")

@@ -1,9 +1,9 @@
 package auth
 
 import (
-	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"fmt"
 
+	"github.com/khulnasoft/superkit/bootstrap/app/db"
 	"github.com/khulnasoft/superkit/kit"
 	v "github.com/khulnasoft/superkit/validate"
 )

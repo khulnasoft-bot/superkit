@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"github.com/khulnasoft/superkit/bootstrap/app/views/landing"
-
 	"github.com/khulnasoft/superkit/kit"
 )
 

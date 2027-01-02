@@ -71,3 +71,12 @@ func TestMapJSON(t *testing.T) {
 		t.Fatal("UnmarshalJSON() accepted invalid JSON")
 	}
 }
+
+func TestMapDelete(t *testing.T) {
+	m := New(map[string]int{"one": 1})
+	m.Delete("one")
+	if _, ok := m.Load("one"); ok {
+		t.Fatal("Delete() did not remove the key")
+	}
+	m.Delete("missing")
+}

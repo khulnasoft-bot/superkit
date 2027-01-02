@@ -17,7 +17,7 @@ updates:
       github-actions:
         patterns:
           - "*"
-  # Python
+  # Go modules
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
@@ -27,7 +27,6 @@ updates:
     commit-message:
       prefix: ⬆
     groups:
-      python-packages:
-        dependency-type: "development"
+      go-modules:
         patterns:
           - "*"

@@ -26,7 +26,7 @@ func setupTestDB(t *testing.T) {
 	os.Setenv("DB_NAME", ":memory:")
 	os.Setenv("SUPERKIT_AUTH_SKIP_VERIFY", "true")
 
-	conf.Load()
+	_, _ = conf.Load()
 	kit.Setup()
 
 	if err := db.Initialize(); err != nil {
@@ -270,7 +270,7 @@ func TestAuthenticateUserWithSession(t *testing.T) {
 
 	sess := k.GetSession(userSessionName)
 	sess.Values["sessionToken"] = "test-session-token"
-	sess.Save(req, w)
+	_ = sess.Save(req, w)
 
 	for _, cookie := range w.Result().Cookies() {
 		req.AddCookie(cookie)
@@ -363,7 +363,7 @@ func TestHandleProfileShowUnauthorized(t *testing.T) {
 	}
 
 	assert.Panics(t, func() {
-		HandleProfileShow(k)
+		_ = HandleProfileShow(k)
 	})
 }
 
@@ -385,7 +385,7 @@ func TestHandleProfileUpdateUnauthorized(t *testing.T) {
 	}
 
 	assert.Panics(t, func() {
-		HandleProfileUpdate(k)
+		_ = HandleProfileUpdate(k)
 	})
 }
 
@@ -414,7 +414,7 @@ func TestHandleLoginDelete(t *testing.T) {
 
 	sess := k.GetSession(userSessionName)
 	sess.Values["sessionToken"] = "test-session-token"
-	sess.Save(req, w)
+	_ = sess.Save(req, w)
 
 	err := HandleLoginDelete(k)
 	assert.NoError(t, err)

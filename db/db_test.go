@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"errors"
+	"reflect"
 	"testing"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -148,5 +149,50 @@ func TestRepositoryRoundTrip(t *testing.T) {
 	}
 	if len(remaining) != 0 {
 		t.Fatalf("expected no rows after delete, got %d", len(remaining))
+	}
+}
+
+func TestCoerceValue(t *testing.T) {
+	if v, err := coerceValue(nil, reflect.TypeOf("")); err != nil || v != "" {
+		t.Fatalf("nil raw = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("hello"), reflect.TypeOf("")); err != nil || v != "hello" {
+		t.Fatalf("string = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("42"), reflect.TypeOf(int(0))); err != nil || v != 42 {
+		t.Fatalf("int = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("42"), reflect.TypeOf(int64(0))); err != nil || v != int64(42) {
+		t.Fatalf("int64 = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("42"), reflect.TypeOf(uint(0))); err != nil || v != uint(42) {
+		t.Fatalf("uint = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("4.2"), reflect.TypeOf(float64(0))); err != nil || v != 4.2 {
+		t.Fatalf("float64 = %v, %v", v, err)
+	}
+	if v, err := coerceValue(sql.RawBytes("true"), reflect.TypeOf(false)); err != nil || v != true {
+		t.Fatalf("bool = %v, %v", v, err)
+	}
+	if _, err := coerceValue(sql.RawBytes("abc"), reflect.TypeOf(int(0))); err == nil {
+		t.Fatal("expected error for invalid int")
+	}
+	if v, err := coerceValue(sql.RawBytes("x"), reflect.TypeOf(struct{}{})); err != nil || v != "x" {
+		t.Fatalf("unsupported kind = %v, %v", v, err)
+	}
+}
+
+func TestSnakeCaseName(t *testing.T) {
+	cases := map[string]string{
+		"Name":       "name",
+		"FirstName":  "first_name",
+		"HTTPServer": "http_server",
+		"userID":     "user_id",
+		"already_ok": "already_ok",
+	}
+	for in, want := range cases {
+		if got := snakeCaseName(in); got != want {
+			t.Fatalf("snakeCaseName(%q) = %q; want %q", in, got, want)
+		}
 	}
 }

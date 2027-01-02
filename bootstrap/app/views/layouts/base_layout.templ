@@ -22,17 +22,13 @@ templ BaseLayout() {
 		<!-- HTMX -->
 		<script src="https://unpkg.com/htmx.org@1.9.9" defer></script>
 		<script>
-			document.addEventListener('DOMContentLoaded', function() {
-				var token = document.cookie.split('; ').find(row => row.startsWith('csrf_token='));
-				if (token) {
-					var meta = document.querySelector('meta[name="csrf-token"]');
-					if (meta) {
-						meta.setAttribute('content', token.split('=')[1]);
-					}
+			document.addEventListener('htmx:configRequest', function(evt) {
+				var match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+				if (match) {
+					evt.detail.headers['X-CSRF-Token'] = decodeURIComponent(match[1]);
 				}
 			});
 		</script>
-		<meta name="csrf-token" content=""/>
 		</head>
 		<body x-data="{theme: 'dark'}" :class="theme" lang="en">
 			{ children... }

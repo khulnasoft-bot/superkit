@@ -81,17 +81,30 @@ func BenchmarkEmitWithRetry(b *testing.B) {
 }
 
 func TestStopAndStats(t *testing.T) {
-	e := newStream()
-	e.emit("foo.stop", 1)
-	e.stop()
-
-	// Wait blocks until all workers spawned by the stream have exited.
-	e.wg.Wait()
-
 	stats := GetStats()
 	if stats.Workers != workerPoolSize {
 		t.Fatalf("expected %d workers, got %d", workerPoolSize, stats.Workers)
 	}
+}
+
+func TestStreamLifecycle(t *testing.T) {
+	e := newStream()
+	handled := make(chan struct{}, 1)
+	e.subscribe("foo.lifecycle", func(_ context.Context, _ any) {
+		handled <- struct{}{}
+	})
+	e.emit("foo.lifecycle", 1)
+
+	select {
+	case <-handled:
+	case <-time.After(time.Second):
+		t.Fatal("handler did not run: workers failed to start")
+	}
+
+	e.stop()
+
+	// Wait blocks until all workers spawned by the stream have exited.
+	e.wg.Wait()
 }
 
 func TestEmitDropsWhenQueueFull(t *testing.T) {

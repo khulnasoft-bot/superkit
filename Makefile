@@ -142,7 +142,7 @@ test: unit app-test ## Run root and bootstrap application tests
 lint: check-tools ## Run formatting and static analysis checks
 	$(call title,Running linters)
 
-	@files="$$(find . -type f -name '*.go' \
+	@files="$$(find . -type f -name '*.go' -not -name '*_templ.go' \
 		-not -path './.git/*' \
 		-not -path './.tmp/*' \
 		-not -path './vendor/*' \
@@ -155,7 +155,7 @@ lint: check-tools ## Run formatting and static analysis checks
 	$(LINT_CMD)
 	@cd bootstrap && $(GOLANGCI_LINT) run
 
-	@diff="$$( $(GOSIMPORTS) -d . )"; \
+	@diff="$$(git ls-files '*.go' | grep -v '_templ.go' | xargs $(GOSIMPORTS) -d)"; \
 	if [[ -n "$$diff" ]]; then \
 		printf '$(ERROR)gosimports issues found:$(RESET)\n%s\n' "$$diff"; \
 		exit 1; \
@@ -172,8 +172,8 @@ lint: check-tools ## Run formatting and static analysis checks
 format: check-tools ## Format Go source and tidy dependencies
 	$(call title,Formatting source code)
 
-	gofmt -w -s .
-	$(GOSIMPORTS) -w .
+	@git ls-files '*.go' | grep -v '_templ.go' | xargs gofmt -w -s
+	@git ls-files '*.go' | grep -v '_templ.go' | xargs $(GOSIMPORTS) -w
 	go mod tidy
 	cd bootstrap && go mod tidy
 

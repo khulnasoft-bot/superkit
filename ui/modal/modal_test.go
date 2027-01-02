@@ -23,17 +23,34 @@ func render(t *testing.T, c templ.Component, children ...templ.Component) string
 	return buf.String()
 }
 
+func testTrigger(t *testing.T) templ.Component {
+	t.Helper()
+	return templ.Raw(render(t, Trigger(), templ.Raw(`<button id="open">open</button>`)))
+}
+
 func TestModal(t *testing.T) {
-	out := render(t, Modal(), templ.Raw("<p>body</p>"))
-	for _, want := range []string{`x-data="{ modalOpen: false }"`, "x-teleport", "modalOpen", "<p>body</p>"} {
+	out := render(t, Modal(testTrigger(t)), templ.Raw("<p>body</p>"))
+	for _, want := range []string{`x-data="{ modalOpen: false }"`, "x-teleport", "modalOpen", "<p>body</p>", `id="open"`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected %q in output: %s", want, out)
 		}
 	}
 }
 
+func TestModalTriggerPlacement(t *testing.T) {
+	out := render(t, Modal(testTrigger(t)), templ.Raw("<p>body</p>"))
+	triggerIdx := strings.Index(out, `id="open"`)
+	panelIdx := strings.Index(out, "x-teleport")
+	if triggerIdx == -1 || panelIdx == -1 {
+		t.Fatalf("expected trigger and teleport panel in output: %s", out)
+	}
+	if triggerIdx > panelIdx {
+		t.Fatalf("trigger must render outside the teleported panel: %s", out)
+	}
+}
+
 func TestModalWithOptions(t *testing.T) {
-	out := render(t, Modal(ui.Class("custom-panel")))
+	out := render(t, Modal(testTrigger(t), ui.Class("custom-panel")))
 	if !strings.Contains(out, "custom-panel") {
 		t.Fatalf("expected custom class in output: %s", out)
 	}

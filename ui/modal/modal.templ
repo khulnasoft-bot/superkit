@@ -2,12 +2,13 @@ package modal
 
 import "github.com/khulnasoft/superkit/ui"
 
-templ Modal(opts ...func(*templ.Attributes)) {
+templ Modal(trigger templ.Component, opts ...func(*templ.Attributes)) {
 	<div
 		x-data="{ modalOpen: false }"
 		@keydown.escape.window="modalOpen = false"
 		class="relative z-50 w-auto h-auto"
 	>
+		@trigger
 		<template x-teleport="body">
 			<div x-show="modalOpen" class="fixed top-0 left-0 z-[99] flex items-center justify-center w-screen h-screen" x-cloak>
 				<div
